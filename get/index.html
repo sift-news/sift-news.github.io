@@ -20,7 +20,14 @@
     var ua = navigator.userAgent || "";
     var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
     var android = /Android/i.test(ua);
-    var to = ios ? "https://apps.apple.com/app/id6761124682" : android ? "https://play.google.com/store/apps/details?id=com.roshanroytk.sift" : null;
+    // ?s=youtube (or instagram, facebook, tiktok, x) tags the store link so installs show their source:
+    // App Store Connect > Campaigns (ct=shorts_<s>), Play Console > Statistics, UTM campaign/source.
+    var s = (new URLSearchParams(location.search).get("s") || "").toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 20);
+    var apple = "https://apps.apple.com/app/apple-store/id6761124682?pt=128702522&mt=8&ct=" + (s ? "shorts_" + s : "get_page");
+    var play = "https://play.google.com/store/apps/details?id=com.roshanroytk.sift&referrer=" +
+      encodeURIComponent("utm_source=" + (s || "get_page") + "&utm_medium=" + (s ? "shorts" : "website") + "&utm_campaign=sift_shorts");
+    window.SIFT_LINKS = { apple: apple, play: play };
+    var to = ios ? apple : android ? play : null;
     if (to) location.replace(to);
   })();
 </script>
@@ -41,10 +48,14 @@
   <h1 style="font-size:clamp(34px,5vw,48px)">Get Sift</h1>
   <p class="lead">Today's world in 10 minutes. Free on iPhone and Android.</p>
   <div class="badges">
-    <a href="https://apps.apple.com/app/id6761124682"><img src="../img/appstore.svg" alt="Download on the App Store" width="156" height="52"></a>
-    <a href="https://play.google.com/store/apps/details?id=com.roshanroytk.sift"><img src="../img/playstore.png" alt="Get it on Google Play" width="175" height="52"></a>
+    <a id="ios-link" href="https://apps.apple.com/app/id6761124682"><img src="../img/appstore.svg" alt="Download on the App Store" width="156" height="52"></a>
+    <a id="play-link" href="https://play.google.com/store/apps/details?id=com.roshanroytk.sift"><img src="../img/playstore.png" alt="Get it on Google Play" width="175" height="52"></a>
   </div>
   <a class="more" href="../">What is Sift?</a>
 </main>
+<script>
+  // desktop visitors: the two buttons carry the same tags
+  if (window.SIFT_LINKS) { document.getElementById("ios-link").href = SIFT_LINKS.apple; document.getElementById("play-link").href = SIFT_LINKS.play; }
+</script>
 </body>
 </html>
